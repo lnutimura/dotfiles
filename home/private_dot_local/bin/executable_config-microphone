@@ -1,0 +1,18 @@
+#!/usr/bin/fish
+# Make the Focusrite's first input the default microphone.
+
+set SOURCE_PATTERN '^alsa_input[.].*Focusrite.*Mic1__source$'
+
+# At login the source can take a few seconds to appear.
+for attempt in (seq 10)
+  set SOURCE (pactl list short sources | awk -v re="$SOURCE_PATTERN" '$2 ~ re { print $2; exit }')
+  test -n "$SOURCE"; and break
+  sleep 1
+end
+
+if test -z "$SOURCE"
+  echo "Cannot find a source that matches `$SOURCE_PATTERN`." >&2
+  exit 1
+end
+
+pactl set-default-source $SOURCE

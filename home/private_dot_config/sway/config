@@ -47,7 +47,7 @@ exec dex --autostart --environment sway
 # waybar's tray only speaks StatusNotifierItem, hence --indicator.
 exec nm-applet --indicator
 
-exec config-microphone
+exec ~/.local/bin/config-microphone
 
 # Lock after 10 minutes, on suspend and on `loginctl lock-session`
 # (see ~/.config/swayidle/config).
