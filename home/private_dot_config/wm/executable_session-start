@@ -7,7 +7,7 @@
 # a portal bound to a dead X server makes every GTK app (ghostty, waybar)
 # hang on its Settings call until D-Bus times out. Point the user
 # environment at this session and stop the services that captured the
-# old one; D-Bus starts them again on demand.
+# old one.
 
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
     vars="DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
@@ -26,3 +26,11 @@ systemctl --user stop \
     xdg-desktop-portal-wlr.service \
     dunst.service
 systemctl --user reset-failed dunst.service 2>/dev/null || true
+
+# Start the portals here instead of leaving it to D-Bus. At logout the GTK
+# one loses its display, and D-Bus's attempt to restart it fails; D-Bus
+# then makes every new request wait on that attempt for up to 2 minutes.
+# A direct start claims the bus name, which ends the wait. GTK goes first
+# because the main portal asks for it while starting.
+systemctl --user start xdg-desktop-portal-gtk.service
+systemctl --user start xdg-desktop-portal.service
