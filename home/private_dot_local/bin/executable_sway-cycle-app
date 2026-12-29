@@ -1,0 +1,18 @@
+#!/bin/sh
+# Focus the next (or, with "prev", previous) window of the focused app
+# on the current workspace.
+step=1
+[ "$1" = prev ] && step=-1
+
+id=$(swaymsg -t get_tree | jq -r --argjson step "$step" '
+  [.. | objects | select(.type == "workspace")
+   | select(any(.. | objects; .focused == true))
+   | .. | objects
+   | select(.pid? and (.type == "con" or .type == "floating_con"))
+   | {id, focused, app: (.app_id // .window_properties.class)}]
+  | sort_by(.id)
+  | (map(select(.focused))[0] // empty) as $f
+  | map(select(.app == $f.app) | .id)
+  | .[(index($f.id) + $step) % length]')
+
+[ -n "$id" ] && swaymsg "[con_id=$id] focus"

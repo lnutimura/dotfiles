@@ -62,6 +62,12 @@ bindsym Shift+Print exec grim - | wl-copy --type image/png
 # exit sway (logs you out of your Wayland session)
 bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
+# Switch windows: $mod+Tab lists them all; $mod+` (keycode 49, since
+# alt-intl makes ` a dead key) cycles through the focused app's windows.
+bindsym $mod+Tab exec rofi -show window
+bindcode $mod+49 exec ~/.local/bin/sway-cycle-app
+bindcode $mod+Shift+49 exec ~/.local/bin/sway-cycle-app prev
+
 ### Bar
 bar {
     swaybar_command waybar

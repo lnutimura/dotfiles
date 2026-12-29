@@ -9,6 +9,7 @@ eza
 fd-find
 fish
 git
+jq
 ripgrep
 
 # X11 for i3. Install by name: a release upgrade autoremoves them on
